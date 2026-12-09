@@ -523,13 +523,13 @@ class Pool
 end
 ```
 
-#### Use `Fiber.attr` for per-request state
+#### Use `Fiber.attr_accessor` for per-request state
 
-Use `Fiber.attr :my_attribute` for storing per-request state. `Fiber.current.my_attribute` provides a clean, readable way to define fiber-scoped attributes with excellent performance characteristics.
+Use `Fiber.attr_accessor :my_attribute` for storing per-request state. `Fiber.current.my_attribute` provides a clean, readable way to define fiber-scoped attributes with excellent performance characteristics.
 
 ```ruby
 # Use prefixed names to avoid namespace conflicts:
-Fiber.attr :falcon_request_id
+Fiber.attr_accessor :falcon_request_id
 
 # Set per-request state:
 Fiber.current.falcon_request_id = SecureRandom.uuid
@@ -584,14 +584,14 @@ While `Thread.current[key]` is technically safe for per-request state in Ruby, *
 Thread.current[:connection] ||= create_new_connection
 ```
 
-Despite the look, this is actually stored per-fiber and thus acceptable for storing per-request state. While it works, the confusion it creates makes `Fiber.attr` or `Fiber[key]` much better options.
+Despite the look, this is actually stored per-fiber and thus acceptable for storing per-request state. While it works, the confusion it creates makes `Fiber.attr_accessor` or `Fiber[key]` much better options.
 
-#### Use `Thread.attr` for actual thread-local storage
+#### Use `Thread.attr_accessor` for actual thread-local storage
 
-When you specifically need **actual per-thread storage** (not per-fiber), use `Thread.attr`. This is scoped to the OS thread and is not inherited by child fibers.
+When you specifically need **actual per-thread storage** (not per-fiber), use `Thread.attr_accessor`. This is scoped to the OS thread and is not inherited by child fibers.
 
 ```ruby
-Thread.attr :connection_pool
+Thread.attr_accessor :connection_pool
 
 # Each thread gets its own connection pool
 Thread.current.connection_pool = ConnectionPool.new(size: 5)
