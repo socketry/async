@@ -131,7 +131,7 @@ module Async
 			
 			# This marks the node as being removed, and causes remove to fail if called a 2nd time.
 			node.head = nil
-			# node.tail = nil
+			node.tail = nil
 			
 			return removed(node)
 		end
