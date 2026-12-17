@@ -85,6 +85,19 @@ describe Async::List do
 			end.to raise_exception(ArgumentError, message: be =~ /not in a list/)
 		end
 		
+		it "clears the links of a removed item" do
+			items = [Item.new(1), Item.new(2), Item.new(3)]
+			items.each{|item| list.append(item)}
+			
+			items.each{|item| list.remove(item)}
+			
+			# A removed item must not keep its former siblings (or the list itself) reachable:
+			items.each do |item|
+				expect(item.head).to be_nil
+				expect(item.tail).to be_nil
+			end
+		end
+		
 		it "can remove an item from the middle" do
 			item = Item.new(1)
 			
