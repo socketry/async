@@ -1,5 +1,9 @@
 # Releases
 
+## Unreleased
+
+  - Fixed `Scheduler#with_timeout` leaving the timeout scheduled after the block completed, if the block had changed it with e.g. `timeout.duration =` or `timeout.adjust`. The timeout could then raise `Async::TimeoutError` in unrelated code outside the block.
+
 ## v2.46.0
 
   - Fixed `Thread#kill` raising a `TypeError` while shutting down a thread with an active `Async::Reactor`.

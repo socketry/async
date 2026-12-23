@@ -75,4 +75,41 @@ describe Async::Timeout do
 			end
 		end
 	end
+	
+	with "a rescheduled timeout" do
+		it "is cancelled when the block completes" do
+			timeout = scheduler.with_timeout(10) do |timeout|
+				timeout.duration = 0.01
+				timeout
+			end
+			
+			expect(timeout).to be(:cancelled?)
+			
+			# This would be interrupted if the timeout was still scheduled:
+			expect{sleep(0.02)}.not.to raise_exception
+		end
+		
+		it "is cancelled when the block raises an exception" do
+			timeout = nil
+			
+			expect do
+				scheduler.with_timeout(10) do |t|
+					timeout = t
+					timeout.adjust(-9.99)
+					raise "Boom!"
+				end
+			end.to raise_exception(RuntimeError, message: be == "Boom!")
+			
+			expect(timeout).to be(:cancelled?)
+		end
+		
+		it "can still expire while the block is running" do
+			expect do
+				scheduler.with_timeout(10) do |timeout|
+					timeout.duration = 0.01
+					sleep(1)
+				end
+			end.to raise_exception(Async::TimeoutError)
+		end
+	end
 end
