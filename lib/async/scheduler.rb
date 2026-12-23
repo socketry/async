@@ -670,7 +670,9 @@ module Async
 			if block.arity.zero?
 				yield
 			else
-				yield Timeout.new(@timers, timer)
+				# Rescheduling the timeout replaces the underlying timer, so the timeout itself must be cancelled:
+				timer = Timeout.new(@timers, timer)
+				yield timer
 			end
 		ensure
 			timer&.cancel!
